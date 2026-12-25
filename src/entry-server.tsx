@@ -8,6 +8,10 @@ import { App } from './App'
 export { dishes } from '@/data/menu/dishes'
 export { restaurant, hoursFor, weekOrder } from '@/data/restaurant'
 
+// Where the site is served from, baked in at build time. The prerender prepends
+// it to every route so the location matches the router's basename below.
+export const basePath = import.meta.env.BASE_URL
+
 export function render(url: string) {
   return renderToString(
     <StrictMode>

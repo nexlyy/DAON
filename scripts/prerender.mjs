@@ -34,7 +34,13 @@ const snapshot = readContent(content)
 // place before the server bundle is loaded.
 globalThis.__DAON__ = snapshot
 
-const { render } = await import(pathToFileURL(resolve(ssr, 'entry-server.js')).href)
+const { render, basePath } = await import(pathToFileURL(resolve(ssr, 'entry-server.js')).href)
+
+// The router renders with a basename of the build's base path, so a route has
+// to be asked for with that prefix in front of it. At the default base ("/")
+// this leaves the paths untouched.
+const prefix = (basePath ?? '/').replace(/\/$/, '')
+const located = (url) => `${prefix}${url}`
 
 // index.html as vite left it, before the first page is written over it. The
 // copy goes next to the server bundle, which is what the server renders from.
@@ -159,7 +165,7 @@ function page({ locale, url, title, description, canonical, noindex }) {
   })
 
   if (url) {
-    const body = render(url)
+    const body = render(located(url))
     if (!body) throw new Error(`${url} rendered nothing`)
     html = swap(html, /<div id="root"><\/div>/g, `<div id="root">${body}</div>`, 'root')
   }
